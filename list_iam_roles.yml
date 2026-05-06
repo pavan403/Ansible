@@ -1,0 +1,27 @@
+---
+- name: List AWS IAM Roles
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Gather information on all IAM roles
+      amazon.aws.iam_role_info:
+      register: iam_roles_output
+
+    - name: Display names and ARNs of all roles
+      ansible.builtin.debug:
+        msg: "Role Name: {{ item.role_name }} | ARN: {{ item.arn }}"
+      loop: "{{ iam_roles_output.iam_roles }}"
+      loop_control:
+        label: "{{ item.role_name }}"
+
+    - name: (Optional) Filter for a specific role by name
+      amazon.aws.iam_role_info:
+        name: "MyawsCodeDeployRole"
+      register: single_role_info
+
+    - name: Show details for specific role
+      ansible.builtin.debug:
+        var: single_role_info.iam_roles
+
