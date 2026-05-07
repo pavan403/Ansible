@@ -24,4 +24,33 @@
     - name: Show details for specific role
       ansible.builtin.debug:
         var: single_role_info.iam_roles
+  # To filter specific S3 bucket and list files in it .
+  # ansible-playbook list_iam_roles.yml --tags s3
+    - name: filter specific s3 bucket
+      amazon.aws.s3_object_info:
+          bucket_name: cf-templates-1r2b755j3qra-us-east-1
+      register: s3object_cf
+      tags: s3
+
+    - name: Show details for specific s3 bucket
+      ansible.builtin.debug:
+        var: s3object_cf.s3_keys
+      tags: s3
+    # To create S3 bucket ,enable versioning and lifecycle rule
+    # ansible-playbook list_iam_roles.yml --tags s3_version_lifecycle
+    - name: to create S3 bucket and enable version
+      amazon.aws.s3_bucket:
+        name: mys3bucket-version-lifecycle
+        region: ap-south-1
+        versioning: true
+        state: present
+      tags: s3_version_lifecycle
+
+    - name: create lifecycle rule
+      community.aws.s3_lifecycle:
+        name: mys3bucket-version-lifecycle
+        state: present
+        status: enabled
+        expiration_days: 30
+      tags: s3_version_lifecycle
 
