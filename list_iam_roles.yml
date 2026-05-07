@@ -54,3 +54,10 @@
         expiration_days: 30
       tags: s3_version_lifecycle
 
+    - name: delete S3 bucket
+      amazon.aws.s3_bucket:
+        name: mys3bucket-version-lifecycle
+        state: absent
+        force: true
+      tags: s3_version_lifecycle
+
